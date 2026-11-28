@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>University Notifications | Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- Left Side: Welcome Section -->
+        <div class="welcome-section">
+
+            <!-- University Logo -->
+            <div class="logo">
+
+                <div class="logo-icon">UN</div>
+
+                <span>
+                    UNIVERSITY<br>
+                    NOTIFICATIONS
+                </span>
+
+            </div>
+
+            <!-- Welcome Message -->
+            <div class="welcome-content">
+
+                <h1>
+                    Stay Informed.<br>
+                    <span>Stay Connected.</span>
+                </h1>
+
+                <p>
+                    Your university updates, all in one place.
+                    Never miss an important announcement,
+                    exam update, or assignment deadline.
+                </p>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="welcome-footer">
+
+                © 2026 University Notifications. All rights reserved.
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Side: Login Form -->
+        <div class="form-section">
+
+            <div class="login-form">
+
+                <h2>Welcome Back!</h2>
+
+                <p class="subtitle">
+    Please sign in to your account
+</p>
+
+{% if message %}
+    <div class="login-message {{ message_type }}">
+        {{ message }}
+    </div>
+{% endif %}
+
+
+                <!-- Login Form -->
+                <form action="{{ url_for('login') }}" method="POST">
+
+                    <!-- Email -->
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+
+                    <!-- Password -->
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+
+                    <!-- Account Type -->
+                    <label for="role">Account Type</label>
+
+                    <select id="role" name="role" required>
+
+                        <option value="">Select your role</option>
+
+                        <option value="student">Student</option>
+
+                        <option value="teacher">Teacher</option>
+
+                    </select>
+
+
+                    <!-- Submit Button -->
+                    <button type="submit">
+                        Sign In
+                    </button>
+
+                </form>
+
+              <!-- Create Account Link -->
+                <p class="register-link">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">Create Account</a>
+                </p>
+
+                <!-- Footer Note -->
+                <p class="login-note">
+                    University Notifications System
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

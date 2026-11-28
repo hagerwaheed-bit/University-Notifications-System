@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard | University Notifications</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">UN</div>
+
+                <span>
+                    UNIVERSITY<br>
+                    NOTIFICATIONS
+                </span>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#" class="nav-link active">
+                    Dashboard
+                </a>
+
+                <a href="#publish-notification" class="nav-link">
+                   Publish Notification
+                </a>
+
+                <a href="#notifications-history" class="nav-link">
+                   Notifications History
+                </a>
+
+            </nav>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                Logout
+            </a>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+
+            <!-- Header -->
+            <header class="dashboard-header">
+
+                <div>
+                    <h2>Teacher Dashboard</h2>
+                    <p>University Notifications System</p>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-avatar">T</div>
+
+                    <span>{{ session['user_name'] }}</span>
+                </div>
+
+            </header>
+
+
+            <!-- Welcome Section -->
+            <section class="dashboard-welcome">
+
+                <h1>
+                    Welcome Back, {{ session['user_name'] }}!
+                </h1>
+
+                <p>
+                    Publish important announcements and keep
+                    students informed.
+                </p>
+
+            </section>
+
+
+            <!-- Publish Notification -->
+            <section class="channels-section" id="publish-notification">
+
+    <div class="section-heading">
+        <h2>Publish a Notification</h2>
+
+        <p>
+            Select a channel and send an announcement
+            to subscribed students.
+        </p>
+    </div>
+
+    <div class="channel-card">
+
+        <form action="{{ url_for('publish_notification') }}" method="POST">
+
+            <label for="channel">Select Channel</label>
+
+            <select id="channel" name="channel_id" required>
+                <option value="">Choose a channel</option>
+                <option value="1">Exam Updates</option>
+                <option value="2">Assignment Deadline</option>
+            </select>
+
+            <label for="title">Notification Title</label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Enter notification title"
+                required
+            >
+
+            <label for="message">Notification Message</label>
+
+            <textarea
+                id="message"
+                name="message"
+                placeholder="Write your announcement here..."
+                rows="5"
+                required
+            ></textarea>
+
+            <button type="submit">
+                Publish Notification
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+<!-- Notifications History -->
+
+<section class="channels-section" id="notifications-history">
+
+    <div class="section-heading">
+        <h2>Notifications History</h2>
+
+        <p>
+            View all notifications you have published.
+        </p>
+    </div>
+
+    <div class="channels-grid">
+
+        {% for notification in notifications %}
+
+            <div class="channel-card">
+
+                <h3>{{ notification['title'] }}</h3>
+
+                <p>{{ notification['message'] }}</p>
+
+                <p>
+                    <strong>Channel:</strong>
+                    {{ notification['channel_name'] }}
+                </p>
+
+                <p>
+                    <strong>Published At:</strong>
+                    {{ notification['created_at'] }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty-message">
+                You haven't published any notifications yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+        </main>
+
+    </div>
+
+</body>
+</html>

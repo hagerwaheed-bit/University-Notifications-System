@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | University Notifications</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">UN</div>
+
+                <span>
+                    UNIVERSITY<br>
+                    NOTIFICATIONS
+                </span>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#" class="nav-link active">
+                    Dashboard
+                </a>
+
+                <a href="#my-subscriptions" class="nav-link">
+                    My Subscriptions
+                </a>
+
+                <a href="{{ url_for('notifications_page') }}" class="nav-link">
+                     Notifications
+                </a>
+
+            </nav>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                Logout
+            </a>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+
+            <!-- Top Navbar -->
+            <header class="dashboard-header">
+
+                <div>
+                    <h2>Student Dashboard</h2>
+                    <p>University Notifications System</p>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-avatar">S</div>
+
+                    <span>{{ session['user_name'] }}</span>
+                </div>
+
+            </header>
+
+
+            <!-- Welcome Section -->
+            <section class="dashboard-welcome">
+
+                <h1>
+                    Welcome Back, {{ session['user_name'] }}!
+                </h1>
+
+                <p>
+                    Stay updated with your university announcements
+                    and never miss an important notification.
+                </p>
+
+            </section>
+
+
+            <!-- Statistics Cards -->
+<section class="dashboard-stats">
+
+    <div class="stat-card">
+        <h3>My Subscriptions</h3>
+        <p>{{ subscription_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Notifications</h3>
+        <p>{{ notification_count }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Available Channels</h3>
+        <p>{{ channels|length }}</p>
+    </div>
+
+</section>
+           
+
+            <!-- Available Channels -->
+            
+<section class="channels-section">
+
+    <div class="section-heading">
+        <h2>Available Channels</h2>
+
+        <p>
+            Subscribe to channels to receive important updates.
+        </p>
+    </div>
+
+    <div class="channels-grid">
+
+        {% for channel in channels %}
+
+            <div class="channel-card">
+
+                <h3>{{ channel['name'] }}</h3>
+
+                <p>{{ channel['description'] }}</p>
+
+                <form action="{{ url_for('toggle_subscription', channel_id=channel['id']) }}"
+      method="POST">
+
+    {% if channel['id'] in subscribed_channel_ids %}
+
+        <button type="submit" class="unsubscribe-btn">
+            Unsubscribe
+        </button>
+
+    {% else %}
+
+        <button type="submit" class="subscribe-btn">
+            Subscribe
+        </button>
+
+    {% endif %}
+
+</form>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- My Subscriptions Section -->
+
+<section class="channels-section" id="my-subscriptions">
+
+    <div class="section-heading">
+        <h2>My Subscriptions</h2>
+
+        <p>
+            Channels you are currently subscribed to.
+        </p>
+    </div>
+
+    <div class="channels-grid">
+
+        {% for channel in channels %}
+
+            {% if channel['id'] in subscribed_channel_ids %}
+
+                <div class="channel-card">
+
+                    <h3>{{ channel['name'] }}</h3>
+
+                    <p>{{ channel['description'] }}</p>
+
+                    <span class="subscription-status">
+                        Subscribed
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+        {% if subscription_count == 0 %}
+
+            <p class="empty-message">
+                You haven't subscribed to any channels yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+        </main>
+
+    </div>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+    const socket = io();
+
+    // Join the student's subscribed channels
+    socket.on("connect", function () {
+        socket.emit("join_channels");
+    });
+
+    // Receive new notifications
+   socket.on("new_notification", function (data) {
+
+    const notification = document.createElement("div");
+    notification.className = "toast-notification";
+notification.style.cursor = "pointer";
+
+notification.addEventListener("click", function () {
+    window.location.href = "{{ url_for('notifications_page') }}";
+});
+
+    const title = document.createElement("h3");
+    title.textContent = "New Notification";
+
+    const channel = document.createElement("p");
+    channel.textContent = data.channel;
+
+    const message = document.createElement("p");
+    message.textContent = data.title;
+
+    notification.appendChild(title);
+    notification.appendChild(channel);
+    notification.appendChild(message);
+
+    document.body.appendChild(notification);
+
+    setTimeout(function () {
+        notification.remove();
+    }, 5000);
+
+});
+</script>
+
+
+
+</body>
+</html>

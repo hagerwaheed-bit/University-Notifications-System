@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | University Notifications</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">UN</div>
+
+                <span>
+                    UNIVERSITY<br>
+                    NOTIFICATIONS
+                </span>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('student_dashboard') }}"
+                   class="nav-link">
+                    Dashboard
+                </a>
+
+                <a href="#" class="nav-link active">
+                    Notifications
+                </a>
+
+            </nav>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-link">
+                Logout
+            </a>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <h2>Notifications Center</h2>
+                    <p>University Notifications System</p>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-avatar">S</div>
+                    <span>{{ session['user_name'] }}</span>
+                </div>
+
+            </header>
+
+
+            <section class="dashboard-welcome">
+
+                <h1>My Notifications</h1>
+
+                <p>
+                    Stay informed with the latest university announcements.
+                </p>
+
+            </section>
+
+
+            <section class="channels-section">
+
+                <div class="section-heading">
+                    <h2>All Notifications</h2>
+
+                    <p>
+                        Here you can view all notifications from your subscribed channels.
+                    </p>
+                </div>
+
+                <div id="notifications-list">
+
+                    {% if notifications %}
+
+                        {% for notification in notifications %}
+
+                            <div class="channel-card">
+
+                                <h3>{{ notification['title'] }}</h3>
+
+                                <p>{{ notification['message'] }}</p>
+
+                                <p>
+                                    Channel: {{ notification['channel_name'] }}
+                                </p>
+
+                                <small>
+                                    {{ notification['created_at'] }}
+                                </small>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p>No notifications available yet.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+<!-- Socket.IO Library -->
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script>
+    const socket = io();
+
+    // Join subscribed channels
+    socket.on("connect", function () {
+        socket.emit("join_channels");
+    });
+
+    // Receive new notifications
+    socket.on("new_notification", function (data) {
+
+        const notificationsList =
+            document.getElementById("notifications-list");
+
+        // Remove empty message if it exists
+        const emptyMessage = notificationsList.querySelector(".empty-message");
+
+        if (emptyMessage) {
+            emptyMessage.remove();
+        }
+
+        // Create notification card
+        const card = document.createElement("div");
+        card.className = "channel-card";
+
+        const title = document.createElement("h3");
+        title.textContent = data.title;
+
+        const message = document.createElement("p");
+        message.textContent = data.message;
+
+        const channel = document.createElement("p");
+        channel.textContent = "Channel: " + data.channel;
+
+        const time = document.createElement("small");
+        time.textContent = new Date().toLocaleString();
+
+        card.appendChild(title);
+        card.appendChild(message);
+        card.appendChild(channel);
+        card.appendChild(time);
+
+        // Add newest notification at the top
+        notificationsList.prepend(card);
+    });
+</script>
+</body>
+</html>
+
