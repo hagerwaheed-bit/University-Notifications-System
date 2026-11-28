@@ -134,9 +134,8 @@ The SQLite database file is generated locally and is not included in the GitHub 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd University_Notifications_System
-```
+git clone https://github.com/hagerwaheed-bit/University-Notifications-System.git
+cd University-Notifications-System
 
 ### Step 2: Create a Virtual Environment
 
