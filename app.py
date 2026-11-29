@@ -1,6 +1,5 @@
 
-from flask import Flask, render_template, request, session, redirect, url_for
-from flask_socketio import SocketIO, join_room
+from flask import Flask, render_template, request, session, redirect, url_for, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from database.db import get_db_connection
 import os
@@ -13,37 +12,7 @@ app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY",
     "development_key_change_before_deployment"
 )
-# Initialize SocketIO
-socketio = SocketIO(app)
 
-# Socket.IO Event - Join Subscribed Channels
-@socketio.on("join_channels")
-def handle_join_channels():
-
-    # Allow students only
-    if "user_id" not in session or session.get("user_role") != "student":
-        return
-
-    user_id = session["user_id"]
-
-    connection = get_db_connection()
-
-    # Get student's subscribed channels
-    subscriptions = connection.execute(
-        """
-        SELECT channel_id
-        FROM subscriptions
-        WHERE user_id = ?
-        """,
-        (user_id,)
-    ).fetchall()
-
-    connection.close()
-
-    # Join the rooms of subscribed channels
-    for subscription in subscriptions:
-        room_name = f"channel_{subscription['channel_id']}"
-        join_room(room_name)
 
 # Home Route - Login Page
 @app.route("/")
@@ -187,8 +156,6 @@ def login():
     )
 
 
-# Student Dashboard Route
-
 
 # Student Dashboard Route
 @app.route("/student-dashboard")
@@ -304,6 +271,47 @@ def notifications_page():
         "notifications.html",
         notifications=notifications
     )
+# API: Get latest notifications for the logged-in student
+@app.route("/api/notifications")
+def get_notifications():
+
+    if "user_id" not in session or session.get("user_role") != "student":
+        return jsonify({"error": "Unauthorized"}), 401
+
+    connection = get_db_connection()
+
+    notifications = connection.execute(
+        """
+        SELECT
+            notifications.id,
+            notifications.title,
+            notifications.message,
+            notifications.created_at,
+            channels.name AS channel_name
+        FROM notifications
+        JOIN channels
+            ON notifications.channel_id = channels.id
+        JOIN subscriptions
+            ON channels.id = subscriptions.channel_id
+        WHERE subscriptions.user_id = ?
+        ORDER BY notifications.created_at DESC
+        LIMIT 20
+        """,
+        (session["user_id"],)
+    ).fetchall()
+
+    connection.close()
+
+    return jsonify([
+        {
+            "id": n["id"],
+            "title": n["title"],
+            "message": n["message"],
+            "channel": n["channel_name"],
+            "created_at": n["created_at"]
+        }
+        for n in notifications
+    ])
 
 # Subscribe / Unsubscribe Route
 @app.route("/toggle-subscription/<int:channel_id>", methods=["POST"])
@@ -409,16 +417,7 @@ def publish_notification():
 
     connection.close()
 
-    # Send notification to subscribed students in real time
-    socketio.emit(
-        "new_notification",
-        {
-            "title": title,
-            "message": message,
-            "channel": channel_name
-        },
-        room=f"channel_{channel_id}"
-    )
+    
 
     return redirect(url_for("teacher_dashboard"))
 
@@ -433,4 +432,4 @@ def logout():
 
 # Run Server
 if __name__ == "__main__":
-    socketio.run(app, debug=True)
+    app.run(debug=True)

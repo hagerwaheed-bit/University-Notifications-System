@@ -124,55 +124,79 @@
         </main>
 
     </div>
-<!-- Socket.IO Library -->
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 
 <script>
-    const socket = io();
+    let seenNotifications = new Set();
+    let firstCheck = true;
 
-    // Join subscribed channels
-    socket.on("connect", function () {
-        socket.emit("join_channels");
-    });
+    function checkNotifications() {
+        fetch("/api/notifications")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to fetch notifications");
+                }
+                return response.json();
+            })
+            .then(notifications => {
+                const notificationsList =
+                    document.getElementById("notifications-list");
 
-    // Receive new notifications
-    socket.on("new_notification", function (data) {
+                if (!notificationsList) return;
 
-        const notificationsList =
-            document.getElementById("notifications-list");
+                if (firstCheck) {
+                    notifications.forEach(notification => {
+                        seenNotifications.add(notification.id);
+                    });
 
-        // Remove empty message if it exists
-        const emptyMessage = notificationsList.querySelector(".empty-message");
+                    firstCheck = false;
+                    return;
+                }
 
-        if (emptyMessage) {
-            emptyMessage.remove();
-        }
+                notifications.forEach(data => {
+                    if (seenNotifications.has(data.id)) return;
 
-        // Create notification card
-        const card = document.createElement("div");
-        card.className = "channel-card";
+                    seenNotifications.add(data.id);
 
-        const title = document.createElement("h3");
-        title.textContent = data.title;
+                    const emptyMessage =
+                        notificationsList.querySelector(".empty-message");
 
-        const message = document.createElement("p");
-        message.textContent = data.message;
+                    if (emptyMessage) {
+                        emptyMessage.remove();
+                    }
 
-        const channel = document.createElement("p");
-        channel.textContent = "Channel: " + data.channel;
+                    const card = document.createElement("div");
+                    card.className = "channel-card";
 
-        const time = document.createElement("small");
-        time.textContent = new Date().toLocaleString();
+                    const title = document.createElement("h3");
+                    title.textContent = data.title;
 
-        card.appendChild(title);
-        card.appendChild(message);
-        card.appendChild(channel);
-        card.appendChild(time);
+                    const message = document.createElement("p");
+                    message.textContent = data.message;
 
-        // Add newest notification at the top
-        notificationsList.prepend(card);
-    });
+                    const channel = document.createElement("p");
+                    channel.textContent = "Channel: " + data.channel;
+
+                    const time = document.createElement("small");
+                    time.textContent = data.created_at;
+
+                    card.appendChild(title);
+                    card.appendChild(message);
+                    card.appendChild(channel);
+                    card.appendChild(time);
+
+                    notificationsList.prepend(card);
+                });
+            })
+            .catch(error => {
+                console.error("Notification polling error:", error);
+            });
+    }
+
+    checkNotifications();
+    setInterval(checkNotifications, 3000);
 </script>
+
+
 </body>
 </html>
 
