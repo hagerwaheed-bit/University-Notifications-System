@@ -1,208 +1,138 @@
-# University Notifications System
-### A Publish–Subscribe Application for Distributed Systems
+# 🎓 University Notifications System
 
-## 1. Project Overview
+A web-based notification management system designed to improve communication between university teachers and students through a **Publish–Subscribe Model**.
 
-The University Notifications System is a web-based application developed as a practical implementation of the **Publish–Subscribe (Pub/Sub) communication model** studied in Distributed Systems.
+The system allows teachers to publish announcements to specific channels, while students can subscribe to the channels they are interested in and receive relevant notifications.
 
-The system allows teachers to publish announcements through specific notification channels, while students can subscribe to the channels they are interested in and receive new notifications instantly.
+## 🌐 Live Demo
 
-The application demonstrates event-driven communication and logical decoupling between publishers and subscribers.
+**[Visit University Notifications System](https://hagerwaheed2.pythonanywhere.com/)**
 
-## 2. Project Objectives
+## 📌 Project Overview
 
-- Apply the Publish–Subscribe communication model.
-- Demonstrate event-driven architecture.
-- Enable real-time notification delivery.
-- Separate publishers (teachers) from subscribers (students).
-- Organize notifications into independent channels.
+The University Notifications System provides a centralized platform for sharing important university updates, including exam announcements, assignment deadlines, and other academic notifications.
 
-## 3. Main Features
+It follows the **Publish–Subscribe (Pub/Sub) Communication Model**, ensuring that students receive notifications only from the channels they have subscribed to.
 
-### Student Features
-- Create a student account and log in.
+## ✨ Features
+
+### 👨‍🏫 Teacher
+- Secure login and registration.
 - View available notification channels.
-- Subscribe to and unsubscribe from channels.
-- Receive real-time notifications from subscribed channels.
-- View notification history.
+- Publish notifications to selected channels.
+- Send announcements to subscribed students.
 
-### Teacher Features
-- Create a teacher account and log in.
-- Publish notifications to available channels.
-- View previously published notifications.
+### 👨‍🎓 Student
+- Secure login and registration.
+- Browse available notification channels.
+- Subscribe to and manage channels.
+- View notifications from subscribed channels.
+- Receive new notifications through automatic polling.
 
-### Notification Channels
+### 🔔 Notification System
+- Channel-based notification distribution.
+- Notifications stored in an SQLite database.
+- Automatic notification updates without manually refreshing the page.
 
-The system includes two default channels:
+## 🛠️ Technologies Used
 
-1. **Exam Updates:** Examination announcements and schedule updates.
-2. **Assignment Deadline:** Assignment announcements and submission deadlines.
+- **Backend:** Python, Flask
+- **Frontend:** HTML, CSS, JavaScript
+- **Database:** SQLite
+- **Communication Model:** Publish–Subscribe (Pub/Sub)
+- **Deployment:** PythonAnywhere
+- **Version Control:** Git & GitHub
 
-## 4. Distributed Systems Concepts
+## 🏗️ System Architecture
 
-### Publish–Subscribe Model
+The system follows a Publish–Subscribe architecture:
 
-The application follows the Publish–Subscribe model:
+1. Teachers act as Publishers.
+2. Notification Channels organize announcements by topic.
+3. Students act as Subscribers.
+4. Students receive notifications from their subscribed channels.
 
-- **Publishers:** Teachers who create and publish notifications.
-- **Subscribers:** Students who subscribe to notification channels.
-- **Channels / Topics:** Categories used to organize notifications.
-- **Events:** New notifications published by teachers.
-- **Message Delivery:** Notifications are delivered to subscribed students in real time.
+## 🚀 Installation and Setup
 
-### Decoupled Communication
+Follow these steps to run the project locally.
 
-Teachers publish notifications without needing to know which students are subscribed to a channel.
-
-Students receive notifications based on their subscriptions without directly communicating with teachers.
-
-This demonstrates logical decoupling between publishers and subscribers.
-
-### Event-Driven Communication
-
-When a teacher publishes a notification, the application stores it in the database and emits a `new_notification` event through Flask-SocketIO.
-
-Connected students who have joined the corresponding channel room receive the event instantly.
-
-## 5. System Architecture
-
-The application consists of the following components:
-
-1. **Frontend Layer:** HTML, CSS, and JavaScript interfaces for students and teachers.
-2. **Application Layer:** Flask routes handle authentication, subscriptions, and notification publishing.
-3. **Real-Time Communication Layer:** Flask-SocketIO manages real-time events and channel rooms.
-4. **Database Layer:** SQLite stores users, channels, subscriptions, and notifications.
-
-### Notification Workflow
-
-1. A teacher logs in.
-2. The teacher selects a notification channel and publishes a message.
-3. The application stores the notification in SQLite.
-4. Flask-SocketIO emits a `new_notification` event to the corresponding channel room.
-5. Subscribed students connected to that room receive the notification instantly.
-
-## 6. Technologies Used
-
-- **Python:** Main programming language.
-- **Flask:** Web application framework.
-- **Flask-SocketIO:** Real-time bidirectional communication.
-- **SQLite:** Database management.
-- **HTML:** Web page structure.
-- **CSS:** User interface styling.
-- **JavaScript:** Client-side functionality and Socket.IO events.
-- **Visual Studio Code:** Development environment.
-- **Git and GitHub:** Version control and project hosting.
-
-## 7. Project Structure
-
-```text
-University_Notifications_System/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-├── database/
-│   ├── __init__.py
-│   └── db.py
-│
-├── templates/
-│   ├── login.html
-│   ├── register.html
-│   ├── student_dashboard.html
-│   ├── teacher_dashboard.html
-│   └── notifications.html
-│
-└── static/
-    ├── css/
-    │   └── style.css
-    ├── js/
-    └── images/
-```
-
-The SQLite database file is generated locally and is not included in the GitHub repository.
-
-## 8. Installation and Setup
-
-### Prerequisites
-
-- Python installed.
-- Git installed.
-- Visual Studio Code (recommended).
-
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/hagerwaheed-bit/University-Notifications-System.git
-cd University-Notifications-System
+```
 
-### Step 2: Create a Virtual Environment
+### 2. Navigate to the Project Directory
 
 ```bash
-python -m venv venv
+cd University-Notifications-System
 ```
 
-### Step 3: Activate the Virtual Environment
-
-For Windows PowerShell:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### Step 4: Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 5: Initialize the Database
+### 4. Initialize the Database
 
 ```bash
 python -m database.db
 ```
 
-This command creates the SQLite database, required tables, default notification channels, and demo accounts.
-
-### Step 6: Run the Application
+### 5. Run the Application
 
 ```bash
 python app.py
 ```
 
-Open the application in your browser:
+### 6. Open in Browser
 
+```text
 http://127.0.0.1:5000
+```
 
-## 9. Demo Accounts
+## 🔑 Demo Accounts
 
-The application creates the following demo accounts during database initialization:
+Use the following accounts to explore the system:
 
-| Account | Email | Password |
+| Role | Email | Password |
 |---|---|---|
 | Student | student@university.com | Student123 |
 | Teacher | teacher@university.com | Teacher123 |
 
-Users can also register new student or teacher accounts through the registration page.
+## 📂 Project Structure
 
-## 10. Database Design
+```text
+University-Notifications-System/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+│
+├── database/
+│   ├── __init__.py
+│   └── db.py
+│
+├── static/
+│   └── css/
+│       └── style.css
+│
+└── templates/
+    ├── login.html
+    ├── register.html
+    ├── student_dashboard.html
+    ├── teacher_dashboard.html
+    └── notifications.html
+```
 
-The application uses four main tables:
+## 🎯 Project Objective
 
-- **users:** Stores user information, hashed passwords, and account roles.
-- **channels:** Stores notification channel names and descriptions.
-- **subscriptions:** Stores the relationship between students and subscribed channels.
-- **notifications:** Stores published notification messages and their associated channels and teachers.
+The main objective is to provide an organized and efficient communication platform within universities using the Publish–Subscribe model, reducing information overload and ensuring that students receive relevant academic updates.
 
-## 11. Project Scope and Limitations
+## 👩‍💻 Developed By
 
-This project demonstrates the Publish–Subscribe model and real-time event-driven communication using Flask-SocketIO rooms within a single Flask application instance.
+**University Notifications System – Software Project**
 
-It uses SQLite for persistent storage and does not currently implement an external message broker such as RabbitMQ or Apache Kafka, or a multi-server distributed deployment.
-
-## 12. Conclusion
-
-The University Notifications System demonstrates how the Publish–Subscribe model can be applied to a university notification platform.
-
-By using channels, subscriptions, event-driven communication, and real-time message delivery, the application provides a practical example of important Distributed Systems concepts.
+GitHub Repository:  
+https://github.com/hagerwaheed-bit/University-Notifications-System
